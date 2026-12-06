@@ -1,4 +1,4 @@
-import type { Output } from '@swc/core';
+import type { JscConfig, ModuleConfig, Output } from '@swc/core';
 import fs from 'fs';
 import type { Entry } from 'fs-iterator';
 import mkdirp from 'mkdirp-classic';
@@ -14,26 +14,46 @@ const _require = typeof require === 'undefined' ? Module.createRequire(import.me
 
 import type { InternalConfigOptions, TargetType, TransformFileCallback } from '../types.ts';
 
+// Read straight off the parsed tsconfig JSON, which is arbitrary data rather than typescript's own CompilerOptions.
+interface InternalCompilerOptions {
+  rewriteRelativeImportExtensions?: boolean;
+}
+
+// swc supports this option (TypeScript's semantics and runtime helper), but @swc/types does not declare it yet.
+type RewriteJscConfig = JscConfig & { rewriteRelativeImportExtensions?: boolean };
+
+// Node and TypeScript read these extensions as one module format; every other file takes the build's.
+const EXTENSION_FORMATS: Record<string, TargetType | undefined> = { '.mts': 'esm', '.mjs': 'esm', '.cts': 'cjs', '.cjs': 'cjs' };
+
 export default function transformFile(entry: Entry, dest: string, type: TargetType, options: InternalConfigOptions, mode: number | undefined, callback: TransformFileCallback): void {
   let tsconfig = options.tsconfig;
+  const ext = path.extname(entry.basename as string);
+  const extensionFormat = EXTENSION_FORMATS[ext];
+  const format = extensionFormat || type;
 
-  // overrides for cjs
-  if (type === 'cjs') {
-    const compilerOptions = { ...(tsconfig.config.compilerOptions || {}), module: 'commonjs' as const, target: 'es5' as const };
+  if (format === 'cjs') {
+    // es5 is for old Node, which only reaches the CJS build
+    const compilerOptions = { ...(tsconfig.config.compilerOptions || {}), module: 'commonjs' as const, ...(type === 'cjs' && { target: 'es5' as const }) };
+    tsconfig = { ...tsconfig, config: { ...tsconfig.config, compilerOptions } };
+  } else if (extensionFormat) {
+    const compilerOptions = { ...(tsconfig.config.compilerOptions || {}), module: 'esnext' as const };
     tsconfig = { ...tsconfig, config: { ...tsconfig.config, compilerOptions } };
   }
 
   const swcOptions = prepareSWCOptions(tsconfig);
   const swc = _require('@swc/core');
-  const ext = path.extname(entry.basename as string);
+  const baseOptions = ext === '.tsx' || ext === '.jsx' ? swcOptions.tsxOptions : swcOptions.nonTsxOptions;
+  const rewrite = ((tsconfig.config.compilerOptions || {}) as unknown as InternalCompilerOptions).rewriteRelativeImportExtensions;
+  const jsc: RewriteJscConfig | undefined = rewrite ? { ...baseOptions.jsc, rewriteRelativeImportExtensions: true } : baseOptions.jsc;
+
+  // ESM importers find these files' named exports through the annotation. The ESM build keeps their import(),
+  // which is how CommonJS loads ESM; the CJS build lowers it for old Node.
+  const moduleConfig = extensionFormat === 'cjs' ? ({ ...baseOptions.module, exportInteropAnnotation: true, ignoreDynamic: type === 'esm' } as ModuleConfig) : baseOptions.module;
 
   swc
-    .transformFile(entry.fullPath, {
-      ...(ext === '.tsx' || ext === '.jsx' ? swcOptions.tsxOptions : swcOptions.nonTsxOptions),
-      filename: entry.basename,
-    })
+    .transformFile(entry.fullPath, { ...baseOptions, jsc, module: moduleConfig, filename: entry.basename })
     .then((output: Output) => {
-      const extTarget = type === 'esm' ? patchESM(entry, output, options) : patchCJS(entry, output, options);
+      const extTarget = format === 'esm' ? patchESM(entry) : patchCJS(entry, output);
       const ext = path.extname(entry.path);
       const outPath = path.join(dest, (ext ? entry.path.slice(0, -ext.length) : entry.path) + extTarget);
 

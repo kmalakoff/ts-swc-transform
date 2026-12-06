@@ -2,6 +2,18 @@
 
 All notable changes to ts-swc-transform are documented here.
 
+## [2.13.0] - 2026-12-05
+
+### Changed
+
+- With `rewriteRelativeImportExtensions` set, JS output is now rewritten by swc's own implementation of TypeScript's rules. Only import, export, `import()` and `require()` specifiers change; text that only looks like an import (in strings and comments) no longer does. `import()` and `require()` calls with a computed specifier are wrapped in TypeScript's runtime helper, which rewrites relative `.ts`/`.mts`/`.cts`/`.tsx` paths and leaves everything else unchanged.
+- Declaration output keeps `.d.ts` specifiers as written (`./types.d.ts` previously became `./types.d.js`) and no longer edits triple-slash references.
+- Requires `@swc/core` 1.15.46 or later.
+
+### Fixed
+
+- `transformDirectory` emits `.mts`/`.mjs` as ES modules and `.cts`/`.cjs` as CommonJS in both builds, as Node and TypeScript do. It used the build type, which could write output Node cannot load. In the ESM build, `.cts`/`.cjs` output is now strict-mode CommonJS with the CJS interop trailer. In the CJS build, `.mts`/`.mjs` output is the same as the ESM build's, so Node 0.8 to 10, which read `.mjs` as CommonJS, can no longer `require()` it. `.cts`/`.cjs` output with named exports gains an annotation that lets ES modules import those names.
+
 ## [2.12.3] - 2026-11-22
 
 ### Fixed
