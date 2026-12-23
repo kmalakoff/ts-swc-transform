@@ -49,9 +49,11 @@ export default function transformFile(entry: Entry, dest: string, type: TargetTy
   // ESM importers find these files' named exports through the annotation. The ESM build keeps their import(),
   // which is how CommonJS loads ESM; the CJS build lowers it for old Node.
   const moduleConfig = extensionFormat === 'cjs' ? ({ ...baseOptions.module, exportInteropAnnotation: true, ignoreDynamic: type === 'esm' } as ModuleConfig) : baseOptions.module;
+  const outDir = path.dirname(path.join(dest, entry.path));
+  const sourceFileName = path.relative(outDir, entry.fullPath).split(path.sep).join('/');
 
   swc
-    .transformFile(entry.fullPath, { ...baseOptions, jsc, module: moduleConfig, filename: entry.basename })
+    .transformFile(entry.fullPath, { ...baseOptions, jsc, module: moduleConfig, filename: entry.basename, sourceFileName })
     .then((output: Output) => {
       const extTarget = format === 'esm' ? patchESM(entry) : patchCJS(entry, output);
       const ext = path.extname(entry.path);
