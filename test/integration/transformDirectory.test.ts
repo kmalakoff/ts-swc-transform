@@ -232,12 +232,11 @@ describe(`transformDirectory (${hasRequire ? 'cjs' : 'esm'})`, () => {
       await transformDirectory(SRC_DIR, TMP_DIR, 'cjs', { sourceMaps: true });
       const mapPath = path.join(TMP_DIR, 'test.js.map');
       const map = JSON.parse(fs.readFileSync(mapPath, 'utf8'));
+      const nestedMap = JSON.parse(fs.readFileSync(path.join(TMP_DIR, 'lib', 'string.js.map'), 'utf8'));
 
-      // Source should reference the original .ts file
-      assert.ok(
-        (map.sources as string[]).some((s) => s.indexOf('test.ts') !== -1),
-        'should reference original source'
-      );
+      // Source should reference the original .ts file relative to the output directory
+      assert.deepEqual(map.sources, ['../test/data/src/test.ts'], 'should reference original source');
+      assert.deepEqual(nestedMap.sources, ['../../test/data/src/lib/string.ts'], 'should reference nested source');
     });
 
     it('source map has non-empty mappings', async () => {
