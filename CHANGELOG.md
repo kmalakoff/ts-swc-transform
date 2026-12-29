@@ -2,6 +2,12 @@
 
 All notable changes to ts-swc-transform are documented here.
 
+## [2.13.3] - 2026-12-28
+
+### Fixed
+
+- A tsconfig with `inlineSourceMap` now produces an inline source map in the output (and honours `inlineSources`); before, it produced none.
+
 ## [2.13.2] - 2026-12-28
 
 ### Fixed

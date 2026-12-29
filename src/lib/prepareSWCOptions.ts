@@ -47,7 +47,15 @@ export default function prepareSWCOptions(tsconfig: TSConfig): TranspilerOptions
     // TypeScript 7 dropped the compiler API from the package root, so fall back
     // to resolving the enum-valued fields directly.
     const options = typeof ts.parseJsonConfigFileContent === 'function' ? ts.parseJsonConfigFileContent({ ...tsconfig.config }, ts.sys, path.dirname(tsconfig.path)).options : normalizeCompilerOptions((tsconfig.config.compilerOptions || {}) as Record<string, unknown>);
-    return transpiler.createSwcOptions(options, undefined, swc, 'swc');
+    const swcOptions: TranspilerOptions = transpiler.createSwcOptions(options, undefined, swc, 'swc');
+    // ts-node's swc transpiler only reads sourceMap; inlineSourceMap asks swc for a comment instead of a map.
+    if (options.inlineSourceMap) {
+      for (const swcSet of [swcOptions.tsxOptions, swcOptions.nonTsxOptions]) {
+        swcSet.sourceMaps = 'inline';
+        if (options.inlineSources !== undefined) swcSet.inlineSourcesContent = !!options.inlineSources;
+      }
+    }
+    return swcOptions;
   } catch (err) {
     console.log(`prepareSWCOptions failed: ${err instanceof Error ? err.message : String(err)}`);
     return {} as TranspilerOptions;
