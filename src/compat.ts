@@ -32,13 +32,14 @@ export function stringEndsWith(str: string, search: string, position?: number): 
  * - Uses native replaceAll on Node 15.0+ / ES2021+
  * - Falls back to regex replace on older versions
  */
-// biome-ignore lint/suspicious/noExplicitAny: Feature detection for ES2021 replaceAll
-const hasReplaceAll = typeof (String.prototype as any).replaceAll === 'function';
+// ES2021 method, absent from the compile-time lib target
+type WithReplaceAll = { replaceAll?: (search: string, replace: string) => string };
+
+const hasReplaceAll = typeof (String.prototype as WithReplaceAll).replaceAll === 'function';
 
 export function stringReplaceAll(str: string, search: string, replace: string): string {
   if (hasReplaceAll) {
-    // biome-ignore lint/suspicious/noExplicitAny: Using native replaceAll when available
-    return (str as any).replaceAll(search, replace);
+    return (str as string & Required<WithReplaceAll>).replaceAll(search, replace);
   }
   // Escape special regex characters
   const escaped = search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

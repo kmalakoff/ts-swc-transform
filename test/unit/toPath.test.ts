@@ -7,10 +7,8 @@ import url from 'url';
 const __dirname = path.dirname(typeof __filename !== 'undefined' ? __filename : url.fileURLToPath(import.meta.url));
 const SRC_DIR = path.join(__dirname, '..', 'data', 'src');
 const NODE_MODULES = path.join(__dirname, '..', '..', 'node_modules');
+// useCJS routes to the resolve package, which has no package exports or imports support
 const useCJS = !module.createRequire;
-const [nodeMajor, nodeMinor] = process.versions.node.split('.').map(Number);
-const supportsPackageExports = nodeMajor > 12 || (nodeMajor === 12 && nodeMinor >= 7);
-const supportsPackageImports = nodeMajor > 12 || (nodeMajor === 12 && nodeMinor >= 19);
 
 describe('toPath', () => {
   const context = { parentPath: `${SRC_DIR}/index.ts` };
@@ -106,7 +104,7 @@ describe('toPath', () => {
       assert.ok(file.indexOf('fs-iterator') !== -1, 'path should include fs-iterator');
     });
 
-    (supportsPackageExports ? it : it.skip)('resolves package with ONLY exports field (no main)', () => {
+    (useCJS ? it.skip : it)('resolves package with ONLY exports field (no main)', () => {
       // mock-exports-only-pkg has exports field but NO main field
       // This is a critical test case - packages with only exports should resolve correctly
       const file = resolveFileSync('mock-exports-only-pkg', context);
@@ -116,7 +114,7 @@ describe('toPath', () => {
       assert.ok(file.indexOf('index.js') !== -1, 'should resolve to index.js');
     });
 
-    (supportsPackageExports ? it : it.skip)('resolves subpath exports from exports-only package', () => {
+    (useCJS ? it.skip : it)('resolves subpath exports from exports-only package', () => {
       // mock-exports-only-pkg/sub is a subpath export
       const file = resolveFileSync('mock-exports-only-pkg/sub', context);
       assert.ok(file, 'should resolve subpath export');
@@ -160,7 +158,7 @@ describe('toPath', () => {
     const subpathPkgDir = path.join(NODE_MODULES, 'mock-subpath-imports-pkg');
     const subpathContext = { parentPath: path.join(subpathPkgDir, 'lib', 'index.js') };
 
-    (supportsPackageImports ? it : it.skip)('resolves #internal subpath import', () => {
+    (useCJS ? it.skip : it)('resolves #internal subpath import', () => {
       const file = resolveFileSync('#internal', subpathContext);
       assert.ok(file, 'should resolve #internal');
       assert.ok(file.indexOf('mock-subpath-imports-pkg') !== -1, 'path should include mock-subpath-imports-pkg');
@@ -168,7 +166,7 @@ describe('toPath', () => {
       assert.ok(file.indexOf('internal.js') !== -1, 'path should resolve to internal.js');
     });
 
-    (supportsPackageImports ? it : it.skip)('resolves #utils/* wildcard subpath import', () => {
+    (useCJS ? it.skip : it)('resolves #utils/* wildcard subpath import', () => {
       const file = resolveFileSync('#utils/helper', subpathContext);
       assert.ok(file, 'should resolve #utils/helper');
       assert.ok(file.indexOf('mock-subpath-imports-pkg') !== -1, 'path should include mock-subpath-imports-pkg');
@@ -177,7 +175,7 @@ describe('toPath', () => {
       assert.ok(file.indexOf('helper.js') !== -1, 'path should resolve to helper.js');
     });
 
-    (supportsPackageImports ? it : it.skip)('throws for undefined subpath import', () => {
+    (useCJS ? it.skip : it)('throws for undefined subpath import', () => {
       assert.throws(() => resolveFileSync('#nonexistent', subpathContext), /Cannot find module/);
     });
   });

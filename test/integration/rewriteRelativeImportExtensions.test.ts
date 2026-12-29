@@ -27,7 +27,7 @@ const OUT = {
   tscTypes: path.join(TMP_DIR, 'tsc-types'),
 };
 const SHIM = '_ts_rewrite_relative_import_extension(';
-// the test file runs as ESM where tsds-mocha uses the ESM loader, and as CJS (with require) below that
+// Tests run as CommonJS only on Node < 12.17, which cannot load ES modules
 const isESMTest = typeof require === 'undefined';
 
 function read(file: string): string {

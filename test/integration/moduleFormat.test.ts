@@ -28,7 +28,7 @@ const OUT = {
 const COMMONJS_FILES = ['assigned.cjs', 'dyn.cjs', 'exports.cjs', 'named.cjs', 'plain.cjs', 'typed.cjs'];
 const ESM_FILES = ['esm.mjs', 'plain.mjs'];
 const VALUES = ['default', 'first', 'second', 'left', 'right', 'assigned', 'plain', 'typed'];
-// the test file runs as ESM where tsds-mocha uses the ESM loader, and as CJS (with require) below that
+// Tests run as CommonJS only on Node < 12.17, which cannot load ES modules
 const isESMTest = typeof require === 'undefined';
 
 function read(dir: string, name: string): string {

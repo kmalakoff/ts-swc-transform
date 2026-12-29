@@ -13,11 +13,7 @@ import { stringReplaceAll } from '../compat.ts';
 const _require = typeof require !== 'undefined' && require !== global.require ? require : Module.createRequire(import.meta.url);
 
 // URL class - available natively in Node 7.0+, use core-js-pure for Node 0.8-6.x
-// biome-ignore lint/suspicious/noExplicitAny: Feature detection for URL class
-let URLClass: typeof URL = (url as any).URL;
-if (!URLClass) {
-  URLClass = _require('core-js-pure/actual/url/index.js');
-}
+const URLClass: typeof URL = (url as { URL?: typeof URL }).URL || _require('core-js-pure/actual/url/index.js');
 
 const isWindows = process.platform === 'win32' || /^(msys|cygwin)$/.test(process.env.OSTYPE ?? '');
 
