@@ -8,7 +8,9 @@ import url from 'url';
 import { stringReplaceAll } from '../compat.ts';
 
 // ESM-compatible require
-const _require = typeof require === 'undefined' ? Module.createRequire(import.meta.url) : require;
+// `node -e`, `node -p` and stdin scripts define require and __filename as globals, so a typeof check alone
+// sends the ESM build down the CJS branch there; only the CJS build has module-scoped bindings that differ from the globals.
+const _require = typeof require !== 'undefined' && require !== global.require ? require : Module.createRequire(import.meta.url);
 
 // URL class - available natively in Node 7.0+, use core-js-pure for Node 0.8-6.x
 // biome-ignore lint/suspicious/noExplicitAny: Feature detection for URL class
