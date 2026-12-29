@@ -34,6 +34,17 @@ describe('patchCJS', () => {
     });
   });
 
+  describe('inline source map', () => {
+    it('inserts interop before the comment so the comment stays last', () => {
+      const comment = '//# sourceMappingURL=data:application/json;base64,e30=';
+      const output = { code: `let x = 1;\n${comment}`, map: undefined };
+
+      patchCJS(entry('test.ts'), output);
+
+      assert.equal(output.code, `let x = 1;\n${interop}\n${comment}`);
+    });
+  });
+
   describe('extension mapping', () => {
     it('returns .js for .ts files', () => {
       assert.equal(patchCJS(entry('test.ts'), { code: '', map: undefined }), '.js');

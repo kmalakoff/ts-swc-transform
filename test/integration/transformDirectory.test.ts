@@ -172,6 +172,24 @@ describe(`transformDirectory (${hasRequire ? 'cjs' : 'esm'})`, () => {
     });
   });
 
+  describe('inlineSourceMap', () => {
+    beforeEach((cb) => safeRm(TMP_DIR, cb));
+    afterEach((cb) => safeRm(TMP_DIR, cb));
+
+    (['cjs', 'esm'] as TargetType[]).forEach((type) => {
+      it(`${type} output ends with the inline source map comment`, async () => {
+        const tsconfig = { path: path.join(SRC_DIR, '..', 'tsconfig.json'), config: { compilerOptions: { target: 'es2019', module: 'esnext', inlineSourceMap: true } } };
+        const results = await transformDirectory(SRC_DIR, TMP_DIR, type, { tsconfig } as ConfigOptions);
+        const files = results.filter((file) => /\.[cm]?js$/.test(file));
+        assert.ok(files.length > 0, 'should write js files');
+        files.forEach((file) => {
+          const lines = fs.readFileSync(file, 'utf8').replace(/\s+$/, '').split('\n');
+          assert.ok(lines[lines.length - 1].indexOf('//# sourceMappingURL=data:') === 0, `${file} should end with the comment`);
+        });
+      });
+    });
+  });
+
   describe('output format verification', () => {
     beforeEach((cb) => safeRm(TMP_DIR, cb));
     afterEach((cb) => safeRm(TMP_DIR, cb));

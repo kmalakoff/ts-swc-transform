@@ -2,7 +2,7 @@ import assert from 'assert';
 import path from 'path';
 import { transformSync } from 'ts-swc-transform';
 import url from 'url';
-import { bufferFrom } from '../../src/compat.ts';
+import bufferFrom from '../lib/bufferFrom.ts';
 
 const __dirname = path.dirname(typeof __filename !== 'undefined' ? __filename : url.fileURLToPath(import.meta.url));
 const DATA_DIR = path.join(__dirname, '..', 'data');
@@ -22,7 +22,7 @@ function decode(code: string) {
 
 describe('inlineSourceMap', () => {
   it('appends an inline map and returns none separately', () => {
-    const output = transform({ inlineSourceMap: true });
+    const output = transform({ inlineSourceMap: true, inlineSources: true });
     assert.ok(!output.map, 'map should be inline only');
     const map = decode(output.code);
     assert.ok(map.mappings.length > 0, 'should have mappings');
@@ -31,6 +31,11 @@ describe('inlineSourceMap', () => {
 
   it('leaves sourcesContent out with inlineSources false', () => {
     const map = decode(transform({ inlineSourceMap: true, inlineSources: false }).code);
+    assert.ok(!map.sourcesContent || map.sourcesContent.length === 0, 'should not embed sources');
+  });
+
+  it('leaves sourcesContent out when inlineSources is unset', () => {
+    const map = decode(transform({ inlineSourceMap: true }).code);
     assert.ok(!map.sourcesContent || map.sourcesContent.length === 0, 'should not embed sources');
   });
 

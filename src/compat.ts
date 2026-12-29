@@ -61,14 +61,3 @@ export function arrayFind<T>(arr: T[], predicate: (item: T, index: number, arr: 
   }
   return undefined;
 }
-
-/**
- * Buffer.from(string, encoding) wrapper for Node.js 0.8+
- * - Uses Buffer.from on Node 4.5+ / 5.10+
- * - Falls back to new Buffer on Node 0.8-4.4, where Buffer.from is the typed arrays' inherited Uint8Array.from
- */
-const hasBufferFrom = typeof Buffer.from === 'function' && (Buffer.from as unknown) !== (Uint8Array as { from?: unknown }).from;
-
-export function bufferFrom(str: string, encoding: BufferEncoding): Buffer {
-  return hasBufferFrom ? Buffer.from(str, encoding) : new Buffer(str, encoding);
-}

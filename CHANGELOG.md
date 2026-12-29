@@ -2,6 +2,13 @@
 
 All notable changes to ts-swc-transform are documented here.
 
+## [2.13.4] - 2026-12-28
+
+### Fixed
+
+- With a tsconfig `inlineSourceMap`, CommonJS output keeps the `//# sourceMappingURL` comment as its last line; the interop code was added after it, so tools that read only the last line missed the map.
+- `inlineSources` now defaults to false when `inlineSourceMap` is set, as in TypeScript; the map embedded the sources unless it was set.
+
 ## [2.13.3] - 2026-12-28
 
 ### Fixed

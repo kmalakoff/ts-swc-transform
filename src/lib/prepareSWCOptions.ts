@@ -52,7 +52,7 @@ export default function prepareSWCOptions(tsconfig: TSConfig): TranspilerOptions
     if (options.inlineSourceMap) {
       for (const swcSet of [swcOptions.tsxOptions, swcOptions.nonTsxOptions]) {
         swcSet.sourceMaps = 'inline';
-        if (options.inlineSources !== undefined) swcSet.inlineSourcesContent = !!options.inlineSources;
+        swcSet.inlineSourcesContent = !!options.inlineSources;
       }
     }
     return swcOptions;
