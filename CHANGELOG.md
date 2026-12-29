@@ -2,6 +2,12 @@
 
 All notable changes to ts-swc-transform are documented here.
 
+## [2.13.2] - 2026-12-28
+
+### Fixed
+
+- Source maps now record each source as a path relative to the map, not the absolute path on the machine that built it. Thanks to Matthew Suozzo.
+
 ## [2.13.0] - 2026-12-05
 
 ### Changed
