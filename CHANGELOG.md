@@ -2,6 +2,12 @@
 
 All notable changes to ts-swc-transform are documented here.
 
+## [2.13.7] - 2026-12-29
+
+### Fixed
+
+- `transformTypes` no longer leaves empty `.ts-swc-transform-temp` folders in the destination.
+
 ## [2.13.5] - 2026-12-29
 
 ### Fixed

@@ -55,6 +55,14 @@ describe('transformTypes', () => {
 
     tests({ expectedCount: FILE_COUNT, options: {}, promise: false });
     tests({ expectedCount: FILE_COUNT, options: {}, promise: true });
+
+    it('leaves no temp folder in the destination', async () => {
+      await transformTypes(SRC_DIR, TMP_DIR);
+      assert.deepEqual(
+        fs.readdirSync(TMP_DIR).filter((name) => name.indexOf('.ts-swc-transform-temp') === 0),
+        []
+      );
+    });
   });
 
   // A skills tree: pkg/src imports ../shared, above its own src. Built under .tmp so the

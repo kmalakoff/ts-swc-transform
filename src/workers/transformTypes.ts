@@ -130,8 +130,10 @@ export default function transformTypesWorker(src: string, dest: string, options:
 
       const rewrite = (tsconfig.config.compilerOptions as { rewriteRelativeImportExtensions?: boolean } | undefined)?.rewriteRelativeImportExtensions === true;
 
-      // Avoid collisions across concurrent runs.
-      const tempDir = path.join(dest, '.ts-swc-transform-temp', String(process.pid), String(Date.now()));
+      // Each run owns its top folder, so removing it cannot race another run. The tsconfig stays three levels below dest.
+      const now = String(Date.now());
+      const tempRoot = path.join(dest, `.ts-swc-transform-temp-${process.pid}-${now}`);
+      const tempDir = path.join(tempRoot, String(process.pid), now);
       const tempConfigPath = path.join(tempDir, 'tsconfig.json');
 
       const tempConfig = {
@@ -147,7 +149,7 @@ export default function transformTypesWorker(src: string, dest: string, options:
 
         fs.writeFile(tempConfigPath, JSON.stringify(tempConfig, null, 2), 'utf8', (writeErr) => {
           if (writeErr) {
-            safeRm(tempDir, { recursive: true, force: true }, () => callback(writeErr));
+            safeRm(tempRoot, { recursive: true, force: true }, () => callback(writeErr));
             return;
           }
 
@@ -162,13 +164,13 @@ export default function transformTypesWorker(src: string, dest: string, options:
               const stdout = String(source?.stdout ?? '');
               const stderr = String(source?.stderr ?? '');
               const detail = `TypeScript compiler failed (status=${status}).\nstdout:\n${stdout.slice(0, 100_000)}\nstderr:\n${stderr.slice(0, 20_000)}`;
-              safeRm(tempDir, { recursive: true, force: true }, () => callback(new Error(detail)));
+              safeRm(tempRoot, { recursive: true, force: true }, () => callback(new Error(detail)));
               return;
             }
 
             const emittedFiles = parseEmittedFiles(res, dest);
             if (emittedFiles.length === 0) {
-              safeRm(tempDir, { recursive: true, force: true }, () => callback(new Error('TypeScript compiler produced no emitted declaration files')));
+              safeRm(tempRoot, { recursive: true, force: true }, () => callback(new Error('TypeScript compiler produced no emitted declaration files')));
               return;
             }
 
@@ -188,7 +190,7 @@ export default function transformTypesWorker(src: string, dest: string, options:
             }
 
             postQueue.await(() => {
-              safeRm(tempDir, { recursive: true, force: true }, (rmErr) => callback(rmErr || null, emittedFiles));
+              safeRm(tempRoot, { recursive: true, force: true }, (rmErr) => callback(rmErr || null, emittedFiles));
             });
           });
         });
