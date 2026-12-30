@@ -2,7 +2,7 @@ import assert from 'assert';
 import path from 'path';
 import loadConfigSync, { type TSConfig } from 'read-tsconfig-sync';
 import url from 'url';
-import prepareSWCOptions from '../../src/lib/prepareSWCOptions.ts';
+import prepareSWCOptions from '../../src/lib/prepare-swc-options.ts';
 
 const __dirname = path.dirname(typeof __filename !== 'undefined' ? __filename : url.fileURLToPath(import.meta.url));
 const SRC_DIR = path.join(__dirname, '..', 'data', 'src');

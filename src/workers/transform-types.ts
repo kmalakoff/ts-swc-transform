@@ -31,8 +31,8 @@ function sanitizeForCompiler(options: Record<string, unknown>): Record<string, u
   return sanitized;
 }
 
-import createMatcher from '../createMatcher.ts';
-import { rewriteExtensions } from '../lib/rewriteExtensions.ts';
+import createMatcher from '../create-matcher.ts';
+import { rewriteExtensions } from '../lib/rewrite-extensions.ts';
 
 import type { InternalConfigOptions, TransformTypesCallback } from '../types.ts';
 

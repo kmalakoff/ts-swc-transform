@@ -4,8 +4,8 @@ import path from 'path';
 import Queue from 'queue-cb';
 
 import { extensions, typeFileRegEx } from '../constants.ts';
-import createMatcher from '../createMatcher.ts';
-import transformFile from '../lib/transformFile.ts';
+import createMatcher from '../create-matcher.ts';
+import transformFile from '../lib/transform-file.ts';
 
 import type { InternalConfigOptions, TargetType, TransformDirectoryCallback } from '../types.ts';
 

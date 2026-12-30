@@ -11,7 +11,7 @@ const major = +process.versions.node.split('.')[0];
 // sends the ESM build down the CJS branch there; only the CJS build has module-scoped bindings that differ from the globals.
 const _require = typeof require !== 'undefined' && require !== global.require ? require : Module.createRequire(import.meta.url);
 const __dirname = path.dirname(typeof __filename !== 'undefined' && __filename !== global.__filename ? __filename : url.fileURLToPath(import.meta.url));
-const workerPath = path.join(__dirname, '..', 'cjs', 'workers', 'transformSync.js');
+const workerPath = path.join(__dirname, '..', 'cjs', 'workers', 'transform-sync.js');
 
 function run(contents: string, fileName: string, tsconfig: TSConfig) {
   return _require(workerPath)(contents, fileName, tsconfig);

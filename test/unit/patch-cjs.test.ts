@@ -2,7 +2,7 @@ import assert from 'assert';
 import path from 'path';
 import url from 'url';
 import { stringEndsWith, stringStartsWith } from '../../src/compat.ts';
-import patchCJS, { interop } from '../../src/lib/patchCJS.ts';
+import patchCJS, { interop } from '../../src/lib/patch-cjs.ts';
 
 const __dirname = path.dirname(typeof __filename !== 'undefined' ? __filename : url.fileURLToPath(import.meta.url));
 const SRC_DIR = path.join(__dirname, '..', 'data', 'src');

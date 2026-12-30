@@ -2,7 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { arrayFind } from './compat.ts';
 import { extensions, moduleRegEx, typeFileRegEx } from './constants.ts';
-import toPath from './toPath.ts';
+import toPath from './to-path.ts';
 import type { Context } from './types.ts';
 
 const indexExtensions = extensions.map((x) => `index${x}`);

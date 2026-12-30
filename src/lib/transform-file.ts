@@ -6,9 +6,9 @@ import Module from 'module';
 import path from 'path';
 import Queue from 'queue-cb';
 
-import patchCJS from '../lib/patchCJS.ts';
-import patchESM from '../lib/patchESM.ts';
-import prepareSWCOptions from '../lib/prepareSWCOptions.ts';
+import patchCJS from '../lib/patch-cjs.ts';
+import patchESM from '../lib/patch-esm.ts';
+import prepareSWCOptions from '../lib/prepare-swc-options.ts';
 
 // `node -e`, `node -p` and stdin scripts define require and __filename as globals, so a typeof check alone
 // sends the ESM build down the CJS branch there; only the CJS build has module-scoped bindings that differ from the globals.

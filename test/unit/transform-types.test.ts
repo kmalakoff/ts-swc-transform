@@ -9,7 +9,7 @@ import loadConfigSync from 'read-tsconfig-sync';
 import type { ConfigOptions } from 'ts-swc-transform';
 import { transformTypes } from 'ts-swc-transform';
 import url from 'url';
-import checkFiles from '../lib/checkFiles.ts';
+import checkFiles from '../lib/check-files.ts';
 
 const __dirname = path.dirname(typeof __filename !== 'undefined' ? __filename : url.fileURLToPath(import.meta.url));
 const TMP_DIR = path.join(__dirname, '..', '..', '.tmp');

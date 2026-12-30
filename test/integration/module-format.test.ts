@@ -41,10 +41,12 @@ function load(dir: string, name: string) {
 
 // Node's own parser: import and export statements do not parse as a script
 function isESMSyntax(dir: string, name: string): boolean {
+  const source = read(dir, name);
   try {
-    new vm.Script(read(dir, name));
+    new vm.Script(source);
     return false;
-  } catch (_err) {
+  } catch (err) {
+    if (!(err instanceof SyntaxError)) throw err;
     return true;
   }
 }

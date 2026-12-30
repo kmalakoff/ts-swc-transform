@@ -175,7 +175,7 @@ describe('toPath', () => {
       assert.ok(file.indexOf('helper.js') !== -1, 'path should resolve to helper.js');
     });
 
-    (useCJS ? it.skip : it)('throws for undefined subpath import', () => {
+    it('throws for undefined subpath import', () => {
       assert.throws(() => resolveFileSync('#nonexistent', subpathContext), /Cannot find module/);
     });
   });

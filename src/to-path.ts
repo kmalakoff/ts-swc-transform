@@ -5,9 +5,9 @@ import url from 'url';
 
 import { stringStartsWith } from './compat.ts';
 import { moduleRegEx } from './constants.ts';
-import resolveCJS from './lib/resolveCJS.ts';
-import resolveESM from './lib/resolveESM.ts';
-import * as urlPolyfills from './lib/urlFileUrl.ts';
+import resolveCJS from './lib/resolve-cjs.ts';
+import resolveESM from './lib/resolve-esm.ts';
+import * as urlPolyfills from './lib/url-file-url.ts';
 import type { Context } from './types.ts';
 
 const useCJS = !module.createRequire;

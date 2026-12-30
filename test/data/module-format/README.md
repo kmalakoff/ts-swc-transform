@@ -1,6 +1,6 @@
 # module-format fixture
 
-Sources for `test/integration/moduleFormat.test.ts`: one file per way a `.cts`, `.cjs`, `.mts` or `.mjs` source is written.
+Sources for `test/integration/module-format.test.ts`: one file per way a `.cts`, `.cjs`, `.mts` or `.mjs` source is written.
 
 - `exports.cts`, `named.cts`: ESM syntax in a CommonJS file, with and without a default export.
 - `assigned.cts`, `plain.cjs`: `module.exports`.

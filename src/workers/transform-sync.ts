@@ -1,7 +1,7 @@
 import type { Output } from '@swc/core';
 import Module from 'module';
 import path from 'path';
-import prepareSWCOptions from '../lib/prepareSWCOptions.ts';
+import prepareSWCOptions from '../lib/prepare-swc-options.ts';
 import type { TSConfig } from '../types.ts';
 
 // `node -e`, `node -p` and stdin scripts define require and __filename as globals, so a typeof check alone

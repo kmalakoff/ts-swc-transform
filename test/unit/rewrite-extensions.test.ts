@@ -1,5 +1,5 @@
 import assert from 'assert';
-import { rewriteExtensions } from '../../src/lib/rewriteExtensions.ts';
+import { rewriteExtensions } from '../../src/lib/rewrite-extensions.ts';
 
 describe('rewriteExtensions', () => {
   describe('Import statements', () => {
