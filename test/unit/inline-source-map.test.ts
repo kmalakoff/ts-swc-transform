@@ -2,7 +2,7 @@ import assert from 'assert';
 import path from 'path';
 import { transformSync } from 'ts-swc-transform';
 import url from 'url';
-import bufferFrom from '../lib/buffer-from.ts';
+import { bufferFrom } from '../lib/compat.ts';
 
 const __dirname = path.dirname(typeof __filename !== 'undefined' ? __filename : url.fileURLToPath(import.meta.url));
 const DATA_DIR = path.join(__dirname, '..', 'data');
